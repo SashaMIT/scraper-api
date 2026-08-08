@@ -39,7 +39,10 @@ export class AirdropController {
   }
 
   @Patch("rewards/wallet-rewards")
+  @Roles(Role.Admin)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiTags("airdrop")
+  @ApiBearerAuth()
   editWalletRewards(@Body() body: EditWalletRewardsBody) {
     return this.airdropService.editWalletRewards(body);
   }

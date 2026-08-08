@@ -48,6 +48,18 @@ export class InvalidSignatureException extends HttpException {
   }
 }
 
+export class DiscordIdMismatchException extends HttpException {
+  constructor() {
+    super(
+      {
+        error: DiscordIdMismatchException.name,
+        message: "discordId does not match authenticated user",
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class WalletAlreadyLinkedException extends HttpException {
   constructor() {
     super(

@@ -6,6 +6,7 @@ import { utils } from "ethers";
 import { UserWallet } from "../model/user-wallet.entity";
 import {
   InvalidSignatureException,
+  DiscordIdMismatchException,
   WalletNotFoundException,
   WalletAlreadyLinkedException,
   UserWalletNotFoundException,
@@ -52,13 +53,19 @@ export class UserWalletService {
       }
     }
 
+    // Proof-of-wallet must bind to the authenticated user's Discord ID from the DB.
+    // Trusting body.discordId as the signed message lets any prior personal_sign
+    // (e.g. "gm") attach that wallet to the caller's account.
+    const user = await this.userService.getUserByAttributes({ id: userId }, true);
+    if (!user.discordId || discordId !== user.discordId) {
+      throw new DiscordIdMismatchException();
+    }
+
     this.verifySignedDiscordId({
       signature,
-      discordIdMessage: discordId,
+      discordIdMessage: user.discordId,
       walletAddress,
     });
-
-    await this.assertUserExists(userId);
 
     const upsertResult = await this.userWalletRepository.upsert(
       {
@@ -75,7 +82,7 @@ export class UserWalletService {
       id: upsertResult.identifiers[0].id,
       walletAddress,
       userId,
-      discordId,
+      discordId: user.discordId,
     };
   }
 

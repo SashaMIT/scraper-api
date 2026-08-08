@@ -160,6 +160,34 @@ describe("POST /users/me/wallets", () => {
     expect(response.status).toBe(403);
   });
 
+  it("403 when body discordId is an arbitrary signed message (not the user's Discord ID)", async () => {
+    const arbitraryMessage = "gm across";
+    const arbitrarySignature = await signer.signMessage(arbitraryMessage);
+    const response = await request(app.getHttpServer())
+      .post("/users/me/wallets")
+      .send({
+        walletAddress: signer.address,
+        signature: arbitrarySignature,
+        discordId: arbitraryMessage,
+      })
+      .set("Authorization", `Bearer ${validJwtForExistingUser}`);
+
+    expect(response.status).toBe(403);
+  });
+
+  it("403 when body discordId belongs to a different user", async () => {
+    const response = await request(app.getHttpServer())
+      .post("/users/me/wallets")
+      .send({
+        walletAddress: signer.address,
+        signature: await signer.signMessage(existingUser2.discordId),
+        discordId: existingUser2.discordId,
+      })
+      .set("Authorization", `Bearer ${validJwtForExistingUser}`);
+
+    expect(response.status).toBe(403);
+  });
+
   it("404 for non-existent user", async () => {
     const response = await request(app.getHttpServer())
       .post("/users/me/wallets")

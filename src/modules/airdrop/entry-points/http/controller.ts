@@ -116,7 +116,10 @@ export class AirdropController {
   }
 
   @Get("etl/merkle-distributor-recipients")
+  @Roles(Role.Admin)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiTags("etl")
+  @ApiBearerAuth()
   getEtlMerkleDistributorRecipients(@Query() query: GetEtlMerkleDistributorRecipientsQuery) {
     return this.airdropService.getEtlMerkleDistributorRecipients(query);
   }
